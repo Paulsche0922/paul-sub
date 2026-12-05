@@ -76,6 +76,20 @@
       font-size: max(1rem, 1em);
       min-height: 48px;
       box-sizing: border-box;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    input[type="date"] {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
     }
 
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible {
@@ -90,6 +104,7 @@
       padding: 0;
       max-width: min(94vw, 34rem);
       width: 100%;
+      overflow-x: hidden;
       background: var(--bg-surface);
       color: var(--text-main);
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
@@ -419,9 +434,9 @@
             <option value="逾期未繳">逾期未繳</option>
           </select>
         </div>
-        <div>
+        <div class="min-w-0">
           <label for="edit-slot-due" class="block text-xs font-semibold text-slate-700 mb-1">下次到期日（支援首期破月自訂）</label>
-          <input type="date" id="edit-slot-due" class="w-full rounded-xl border border-slate-300 px-3 bg-white tabular-nums">
+          <input type="date" id="edit-slot-due" class="block w-full max-w-full min-w-0 rounded-xl border border-slate-300 px-3 bg-white tabular-nums">
         </div>
         <div>
           <label for="edit-slot-cycle" class="block text-xs font-semibold text-slate-700 mb-1">預設繳費週期</label>
@@ -712,9 +727,9 @@
             <option value="已繳清">已繳清（直接沿用原預繳效期）</option>
           </select>
         </div>
-        <div>
+        <div class="min-w-0">
           <label for="tf-due" class="block text-xs font-semibold text-slate-700 mb-1">新車位下次到期日</label>
-          <input type="date" id="tf-due" class="w-full rounded-xl border border-slate-300 px-3 bg-white tabular-nums">
+          <input type="date" id="tf-due" class="block w-full max-w-full min-w-0 rounded-xl border border-slate-300 px-3 bg-white tabular-nums">
         </div>
         <div>
           <label for="tf-cycle" class="block text-xs font-semibold text-slate-700 mb-1">預設繳費週期</label>
@@ -3329,19 +3344,19 @@
 
       document.getElementById('approve-items-box').innerHTML = g.items.map(function (it) {
         return (
-          '<div class="rounded-xl border border-slate-200 p-3 space-y-2 bg-white">' +
-            '<div class="flex items-center justify-between text-sm">' +
+          '<div class="rounded-xl border border-slate-200 p-3 space-y-2 bg-white overflow-hidden">' +
+            '<div class="flex flex-wrap items-center justify-between gap-1 text-sm">' +
               '<span class="font-bold text-slate-900">' + esc(it.platformName) + '・' + esc(it.slotLabel) + '</span>' +
               (it.matchesUsualLast5 ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-xs font-bold">符合常用末五碼 (' + esc(it.usualLast5) + ')</span>' : '') +
             '</div>' +
             '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
-              '<div>' +
+              '<div class="min-w-0">' +
                 '<label class="block text-xs font-semibold text-slate-700 mb-1" for="ap-due-' + esc(it.slotId) + '">更新後下次到期日（支援破月自訂）</label>' +
-                '<input type="date" id="ap-due-' + esc(it.slotId) + '" data-approve-due="' + esc(it.slotId) + '" value="' + esc(it.suggestedNewDueDate) + '" required class="w-full rounded-lg border border-slate-300 px-2.5 text-sm bg-white tabular-nums">' +
+                '<input type="date" id="ap-due-' + esc(it.slotId) + '" data-approve-due="' + esc(it.slotId) + '" value="' + esc(it.suggestedNewDueDate) + '" required class="block w-full max-w-full min-w-0 rounded-xl border border-slate-300 px-3 text-sm bg-white tabular-nums">' +
               '</div>' +
-              '<div>' +
+              '<div class="min-w-0">' +
                 '<label class="block text-xs font-semibold text-slate-700 mb-1" for="ap-bal-' + esc(it.slotId) + '">核帳後帳上結餘_TWD（溢繳可存入）</label>' +
-                '<input type="text" inputmode="numeric" id="ap-bal-' + esc(it.slotId) + '" data-approve-bal="' + esc(it.slotId) + '" value="' + esc(it.suggestedNewBalance) + '" class="w-full rounded-lg border border-slate-300 px-2.5 text-sm bg-white tabular-nums">' +
+                '<input type="text" inputmode="numeric" id="ap-bal-' + esc(it.slotId) + '" data-approve-bal="' + esc(it.slotId) + '" value="' + esc(it.suggestedNewBalance) + '" class="block w-full max-w-full min-w-0 rounded-xl border border-slate-300 px-3 text-sm bg-white tabular-nums">' +
               '</div>' +
             '</div>' +
           '</div>'
