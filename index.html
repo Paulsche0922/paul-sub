@@ -3098,7 +3098,11 @@
                   '<div class="flex flex-wrap items-center gap-1.5">' +
                     '<span class="px-2 py-0.5 rounded bg-teal-900 text-white text-xs font-bold tabular-nums">' + esc(s.slotLabel) + '</span>' +
                     '<span class="font-bold text-slate-900">' + esc(s.memberName || '（空位待認領）') + '</span>' +
-                    (s.totalPaidAmount > 0 ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold tabular-nums">累積已付 ' + fmtMoney(s.totalPaidAmount) + (s.confirmedPaymentCount ? ' (' + s.confirmedPaymentCount + '筆)' : '') + '</span>' : '') +
+                    (!isEmpty
+                      ? (s.totalPaidAmount > 0
+                          ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold tabular-nums">累積已付 ' + fmtMoney(s.totalPaidAmount) + (s.confirmedPaymentCount ? ' (' + s.confirmedPaymentCount + '筆)' : '') + '</span>'
+                          : '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold tabular-nums">累積已付 NT$0</span>')
+                      : '') +
                     (s.balance > 0 ? '<span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold tabular-nums">結餘 ' + fmtMoney(s.balance) + '</span>' : '') +
                     (s.usualLast5 ? '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-mono">末五碼 ' + esc(s.usualLast5) + '</span>' : '') +
                   '</div>' +
