@@ -1203,15 +1203,27 @@
       const platformStats = db.platforms.map(function (p) {
         const pSlots = enrichedSlots.filter(function (s) { return s.platformId === p.platformId; });
         const occ = pSlots.filter(function (s) { return s.status !== '空位待認領' && Boolean(s.memberName); });
-        const curRev = occ.reduce(function (a, s) { return a + (s.effectiveMonthlyFee || 0); }, 0);
+        const paidList = occ.filter(function (s) { return s.status === '已繳清'; });
+        const unpaidList = occ.filter(function (s) { return s.status !== '已繳清'; });
+        const curRev = paidList.reduce(function (a, s) {
+          if (s.customMonthlyFee !== null && s.customMonthlyFee !== undefined && s.customMonthlyFee !== '') {
+            return a + (Number(s.customMonthlyFee) || 0);
+          }
+          const sc = db.payments.filter(function (pay) { return pay.slotId === s.slotId && pay.reviewStatus === '已確認'; });
+          if (sc.length > 0 && Number(sc[sc.length - 1].amount || 0) === 0) return a;
+          return a + (s.effectiveMonthlyFee || 0);
+        }, 0);
+        const pendRev = unpaidList.reduce(function (a, s) { return a + (s.effectiveMonthlyFee || 0); }, 0);
         const cost = Number(p.hostMonthlyCost || 0);
         const confirmed = db.payments
           .filter(function (pay) { return pay.platformId === p.platformId && pay.reviewStatus === '已確認'; })
           .reduce(function (a, pay) { return a + Number(pay.amount || 0); }, 0);
         return Object.assign({}, p, {
           occupiedCount: occ.length,
+          paidSlotCount: paidList.length,
           emptySlotCount: pSlots.filter(function (s) { return s.status === '空位待認領'; }).length,
           currentMonthlyRevenue: curRev,
+          pendingMonthlyRevenue: pendRev,
           fullMonthlyRevenue: Number(p.slotCount || 0) * Number(p.monthlyFee || 0),
           netMonthlyPnL: Number((curRev - cost).toFixed(2)),
           confirmedTotal: confirmed,
@@ -1316,6 +1328,7 @@
           quitRequestCount: quitRequests.length,
           openFeedbackCount: openFeedbacks.length,
           totalMonthlyRevenue: Number(activeP.reduce(function (a, p) { return a + p.currentMonthlyRevenue; }, 0).toFixed(2)),
+          totalPendingMonthlyRevenue: Number(activeP.reduce(function (a, p) { return a + (p.pendingMonthlyRevenue || 0); }, 0).toFixed(2)),
           totalHostMonthlyCost: Number(activeP.reduce(function (a, p) { return a + p.hostMonthlyCost; }, 0).toFixed(2)),
           totalNetMonthlyPnL: Number(activeP.reduce(function (a, p) { return a + p.netMonthlyPnL; }, 0).toFixed(2))
         },
@@ -2632,9 +2645,11 @@
             '<span class="text-xs text-emerald-700 font-medium block">已繳清 ' + esc(kpi.paidSlots) + ' 位</span>' +
           '</div>' +
           '<div class="bg-white rounded-2xl border border-slate-200 p-3.5">' +
-            '<span class="text-xs text-slate-500 block">目前月收 vs 總成本</span>' +
+            '<span class="text-xs text-slate-500 block">已核帳月收 vs 總成本</span>' +
             '<span class="text-base font-extrabold text-slate-900 tabular-nums">' + fmtMoney(kpi.totalMonthlyRevenue) + '</span>' +
-            '<span class="text-xs text-slate-500 block tabular-nums">成本 ' + fmtMoney(kpi.totalHostMonthlyCost) + '</span>' +
+            '<span class="text-xs text-slate-500 block tabular-nums">成本 ' + fmtMoney(kpi.totalHostMonthlyCost) +
+              (kpi.totalPendingMonthlyRevenue > 0 ? ('・<span class="text-amber-700 font-semibold">待繳 ' + fmtMoney(kpi.totalPendingMonthlyRevenue) + ' 未計</span>') : '') +
+            '</span>' +
           '</div>' +
           '<div class="bg-white rounded-2xl border border-slate-200 p-3.5">' +
             '<span class="text-xs text-slate-500 block">團主每月淨損益／自付</span>' +
@@ -2906,7 +2921,7 @@
 
                   '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xl bg-slate-50 p-3 border border-slate-200 text-xs tabular-nums">' +
                     '<div><span class="text-slate-500 block">每人月費 / 名額</span><strong class="text-sm text-slate-900">' + (p.monthlyFee !== null ? fmtMoney(p.monthlyFee) : '未設定') + '</strong> (' + p.occupiedCount + '/' + p.slotCount + '位)</div>' +
-                    '<div><span class="text-slate-500 block">目前月收實況</span><strong class="text-sm text-slate-900">' + fmtMoney(p.currentMonthlyRevenue) + '</strong></div>' +
+                    '<div><span class="text-slate-500 block">已核帳月收</span><strong class="text-sm text-slate-900">' + fmtMoney(p.currentMonthlyRevenue) + '</strong>' + (p.pendingMonthlyRevenue > 0 ? (' <span class="text-amber-700 block">待繳 +' + fmtMoney(p.pendingMonthlyRevenue) + ' 未計</span>') : '') + '</div>' +
                     '<div><span class="text-slate-500 block">團主每月總成本</span><strong class="text-sm text-slate-900">' + fmtMoney(p.hostMonthlyCost) + '</strong></div>' +
                     '<div><span class="text-slate-500 block">每月淨損益/自付</span><strong class="text-sm ' + pnlCls + '">' + (p.netMonthlyPnL >= 0 ? '+' : '') + fmtMoney(p.netMonthlyPnL) + '</strong></div>' +
                   '</div>' +
