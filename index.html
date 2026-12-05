@@ -1049,6 +1049,17 @@
       const confirmedList = (payments || []).filter(function (p) { return p.slotId === s.slotId && p.reviewStatus === '已確認'; });
       const totalPaidAmount = confirmedList.reduce(function (sum, p) { return sum + Number(p.amount || 0); }, 0);
       const totalPaidMonths = confirmedList.reduce(function (sum, p) { return sum + Number(p.months || 0); }, 0);
+      const dLink = window.location.origin + window.location.pathname + '?t=' + encodeURIComponent(s.token || '');
+      let qTitle = '', qText = '';
+      if (s.status !== '空位待認領' && s.memberName) {
+        if (s.status === '已繳清') {
+          qTitle = '傳送訂閱效期／核帳通知 — ' + s.memberName;
+          qText = ['【收款與訂閱效期確認通知】' + s.memberName + ' 您好：', '・' + (plat.name || s.platformId) + '（' + s.slotLabel + '）→ 訂閱有效期限至：' + (s.dueDate || '未設定') + ' 結束', '點此隨時查看最新到期日與專屬帳密：' + dLink].join('\n');
+        } else {
+          qTitle = '傳送續期／繳費提醒 — ' + s.memberName;
+          qText = ['【合購續期繳費提醒】' + s.memberName + ' 您好：', '您參與的「' + (plat.name || s.platformId) + '」（' + s.slotLabel + '）下次到期日為 ' + (s.dueDate || '近期') + '，應繳 NT$' + (baseFee * mult) + '。', '轉帳後點此免登入一鍵回報：' + dLink].join('\n');
+        }
+      }
       return Object.assign({}, s, {
         platformName: plat.name || s.platformId,
         deliveryType: plat.deliveryType || '家庭邀請型',
@@ -1060,7 +1071,9 @@
         totalPaidAmount: totalPaidAmount,
         totalPaidMonths: totalPaidMonths,
         confirmedPaymentCount: confirmedList.length,
-        directLink: window.location.origin + window.location.pathname + '?t=' + encodeURIComponent(s.token || '')
+        directLink: dLink,
+        quickNotifyTitle: qTitle,
+        quickNotifyText: qText
       });
     }
 
@@ -1337,6 +1350,7 @@
         pendingGroups: pendingGroups,
         recentPayments: db.payments.slice().reverse().slice(0, 60),
         manualReminders: manualReminders,
+        notificationOutbox: Array.isArray(db.notifyOutbox) ? db.notifyOutbox : [],
         quitRequests: quitRequests,
         feedbacks: openFeedbacks,
         passwordAlerts: passwordAlerts,
@@ -1595,13 +1609,27 @@
           if (slot.email) hasEmail = true;
           summaries.push('・' + (plat.name || slot.platformId) + '（' + slot.slotLabel + '）→ 新到期日：' + newDue + (newBal > 0 ? ('（帳上結餘 NT$' + newBal + '）') : ''));
         });
-        saveMockDb(db);
         const link = window.location.origin + window.location.pathname + '?t=' + encodeURIComponent(token);
-        const shareTxt = ['【收款確認通知】' + memberName + ' 您好：', '團主 Paul 已確認收到您的款項 NT$' + totalAmt + '！', '已為您續期以下項目：', summaries.join('\n'), '點此隨時查看最新到期日與專屬帳密：' + link].join('\n');
+        const shareTxt = ['【收款與訂閱效期確認通知】' + memberName + ' 您好：', '團主 Paul 已確認收到您的款項 NT$' + totalAmt + '！', '已為您續期以下項目：', summaries.join('\n'), '點此隨時查看最新到期日與專屬帳密：' + link].join('\n');
+        db.notifyOutbox = db.notifyOutbox || [];
+        db.notifyOutbox.unshift({
+          id: 'NTF-' + req.paymentIds.join('_'),
+          createdAt: '2026-12-05 23:55:00',
+          kind: 'approved',
+          title: '收款核帳通知' + (hasEmail ? '（已同步寄信）' : ''),
+          memberName: memberName,
+          phone: phone,
+          emailSent: hasEmail,
+          slotSummary: summaries.join(' '),
+          amount: totalAmt,
+          messageText: shareTxt,
+          archived: false
+        });
+        saveMockDb(db);
         return {
           ok: true,
-          message: hasEmail ? '已核帳並自動寄發 Gmail 續期成功信！' : '已核帳更新到期日！請點選彈窗一鍵傳 LINE 或簡訊給團員。',
-          manualShareNotify: hasEmail ? null : { memberName: memberName, phone: phone, messageText: shareTxt },
+          message: '已完成核帳！（通知訊息已同步保存於「通知訊息匣」）',
+          manualShareNotify: { memberName: memberName, phone: phone, emailSent: hasEmail, messageText: shareTxt },
           dashboard: buildMockAdminDashboard(db)
         };
       },
@@ -1623,17 +1651,42 @@
             if (slot.email) hasEmail = true;
           }
         });
+        const rejMsg = '【匯款回報退回修正通知】' + memberName + ' 您好，原因：' + req.rejectReason + '\n請點此重新回報：' + window.location.origin + window.location.pathname + '?t=' + token;
+        db.notifyOutbox = db.notifyOutbox || [];
+        db.notifyOutbox.unshift({
+          id: 'NTF-REJ-' + req.paymentIds.join('_'),
+          createdAt: '2026-12-05 23:55:00',
+          kind: 'rejected',
+          title: '退回修正通知' + (hasEmail ? '（已同步寄信）' : ''),
+          memberName: memberName,
+          phone: phone,
+          emailSent: hasEmail,
+          slotSummary: '',
+          amount: 0,
+          messageText: rejMsg,
+          archived: false
+        });
         saveMockDb(db);
         return {
           ok: true,
-          message: '已退回匯款回報',
-          manualShareNotify: hasEmail ? null : {
+          message: '已退回匯款回報並保存通知訊息',
+          manualShareNotify: {
             memberName: memberName,
             phone: phone,
-            messageText: '【匯款回報退回修正通知】' + memberName + ' 您好，原因：' + req.rejectReason + '\n請點此重新回報：' + window.location.origin + window.location.pathname + '?t=' + token
+            emailSent: hasEmail,
+            messageText: rejMsg
           },
           dashboard: buildMockAdminDashboard(db)
         };
+      },
+      apiToggleNotifyArchived: function (req) {
+        const db = loadMockDb();
+        db.notifyOutbox = db.notifyOutbox || [];
+        db.notifyOutbox.forEach(function (n) {
+          if (n.id === req.notifyId) n.archived = Boolean(req.archived);
+        });
+        saveMockDb(db);
+        return { ok: true, message: req.archived ? '已標記為已傳送並收起' : '已復原顯示', dashboard: buildMockAdminDashboard(db) };
       },
       apiSaveSlot: function (req) {
         const db = loadMockDb();
@@ -2817,6 +2870,59 @@
                 }).join('')) +
           '</section>';
 
+        // 置頂 2.5：跨裝置雲端「核帳／異動通知訊息匣」（解決跳出視窗或換手機找不到簡訊／LINE 的痛點）
+        const allOutbox = d.notificationOutbox || [];
+        const activeOutbox = allOutbox.filter(function (n) { return !n.archived; });
+        const archivedCount = allOutbox.length - activeOutbox.length;
+        const visibleOutbox = State.showArchivedNotify ? allOutbox : activeOutbox;
+        const outboxSection =
+          '<section class="bg-teal-50/55 rounded-2xl border-2 border-teal-200 shadow-sm p-4 space-y-3">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div>' +
+                '<h2 class="text-base font-bold text-teal-950">核帳／審核通知訊息匣（跨電腦／手機雲端同步・待傳 ' + activeOutbox.length + ' 則）</h2>' +
+                '<p class="text-xs text-slate-600">電腦審核後換手機打開也能隨時查看、一鍵傳 LINE 或發簡訊，不小心關掉視窗也不會消失！</p>' +
+              '</div>' +
+              (archivedCount > 0
+                ? '<button type="button" data-action="toggle-show-archived-notify" class="px-3 py-1.5 rounded-lg border border-teal-300 bg-white hover:bg-teal-50 text-teal-900 text-xs font-bold">' +
+                    (State.showArchivedNotify ? '隱藏已收起紀錄' : ('查看已收起紀錄 (' + archivedCount + ')')) +
+                  '</button>'
+                : '') +
+            '</div>' +
+            (visibleOutbox.length === 0
+              ? '<div class="rounded-xl bg-white border border-slate-200 p-4 text-sm text-slate-600 text-center">目前沒有待補傳的核帳通知訊息' + (archivedCount > 0 ? '（可點右上角查看歷史紀錄）' : '') + '。您也可隨時在「車位名單」點任一成員的「通知／催繳訊息」！</div>'
+              : visibleOutbox.map(function (n) {
+                  const badgeCls = n.kind === 'rejected'
+                    ? 'bg-rose-100 text-rose-900 border-rose-300'
+                    : (n.kind === 'transfer' ? 'bg-indigo-100 text-indigo-900 border-indigo-300' : 'bg-emerald-100 text-emerald-900 border-emerald-300');
+                  return (
+                    '<article class="rounded-xl bg-white border border-teal-200 p-3.5 space-y-2.5 ' + (n.archived ? 'opacity-70' : '') + '">' +
+                      '<div class="flex flex-wrap items-start justify-between gap-2">' +
+                        '<div>' +
+                          '<div class="flex flex-wrap items-center gap-1.5">' +
+                            '<span class="font-extrabold text-slate-900">' + esc(n.memberName) + '</span>' +
+                            '<span class="px-2 py-0.5 rounded border text-xs font-bold ' + badgeCls + '">' + esc(n.title || '通知訊息') + '</span>' +
+                            (n.archived ? '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-xs font-semibold">已收起</span>' : '') +
+                          '</div>' +
+                          '<div class="text-xs text-slate-500 mt-0.5 tabular-nums">時間：' + esc(n.createdAt || '-') + '｜門號：' + esc(n.phone || '未留門號') + (n.amount > 0 ? ('｜金額：' + fmtMoney(n.amount)) : '') + '</div>' +
+                        '</div>' +
+                        '<button type="button" data-action="toggle-archive-notify" data-notify-id="' + esc(n.id) + '" data-next-archived="' + (n.archived ? '0' : '1') + '" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold">' +
+                          (n.archived ? '復原顯示' : '已傳送（收起）') +
+                        '</button>' +
+                      '</div>' +
+                      '<pre class="whitespace-pre-wrap text-xs text-slate-800 bg-slate-50 rounded-lg p-2.5 border border-slate-200 font-sans leading-relaxed">' + esc(n.messageText) + '</pre>' +
+                      '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
+                        '<a href="' + esc(buildLineShareUrl(n.messageText)) + '" target="_blank" rel="noopener" class="btn-tap rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center no-underline">一鍵傳 LINE</a>' +
+                        (n.phone
+                          ? '<a href="' + esc(buildSmsHref(n.phone, n.messageText)) + '" class="btn-tap rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold text-center no-underline">一鍵發簡訊</a>'
+                          : '<button type="button" data-action="open-outbox-notify" data-notify-id="' + esc(n.id) + '" class="btn-tap rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">開啟簡訊轉發窗</button>') +
+                        '<button type="button" data-action="copy-text" data-copy="' + esc(n.messageText) + '" data-label="通知訊息全文" class="btn-tap rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold">複製通知全文</button>' +
+                        '<button type="button" data-action="open-outbox-notify" data-notify-id="' + esc(n.id) + '" class="btn-tap rounded-xl border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-bold">iOS／Android 轉發窗</button>' +
+                      '</div>' +
+                    '</article>'
+                  );
+                }).join('')) +
+          '</section>';
+
         // 最近收款與歷史紀錄摺疊區
         const recents = d.recentPayments || [];
         const recentHtml =
@@ -2834,14 +2940,17 @@
                       '<span class="text-slate-600">・' + esc(p.platformId) + ' (' + esc(p.slotId) + ')・<strong>' + fmtMoney(p.amount) + '</strong></span>' +
                       '<div class="text-slate-500">憑證：' + esc(p.proofText) + (p.updatedDueDate ? ('｜續至 ' + esc(p.updatedDueDate)) : '') + (p.memberNote ? ('｜' + esc(p.memberNote)) : '') + '</div>' +
                     '</div>' +
-                    statusBadgeHtml(p.reviewStatus) +
+                    '<div class="flex items-center gap-1.5">' +
+                      statusBadgeHtml(p.reviewStatus) +
+                      (p.slotId ? '<button type="button" data-action="open-slot-notify" data-slot-id="' + esc(p.slotId) + '" class="px-2 py-1 rounded border border-teal-300 bg-white hover:bg-teal-50 text-teal-900 font-bold">通知訊息</button>' : '') +
+                    '</div>' +
                   '</div>';
                 }).join('') +
               '</div>' +
             '</details>' +
           '</section>';
 
-        tabBodyHtml = feedbackSection + quitSection + pendingSection + elderSection + recentHtml;
+        tabBodyHtml = feedbackSection + quitSection + pendingSection + outboxSection + elderSection + recentHtml;
       } else if (tab === 'slots') {
         const filterPid = State.slotFilterPlatform;
         const filteredSlots = d.slots.filter(function (s) {
@@ -2884,6 +2993,7 @@
                       '<button type="button" data-action="open-edit-slot" data-slot-id="' + esc(s.slotId) + '" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">' + (isEmpty ? '指派成員' : '編輯資料/破月') + '</button>' +
                       (!isEmpty
                         ? (
+                          '<button type="button" data-action="open-slot-notify" data-slot-id="' + esc(s.slotId) + '" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">通知／催繳訊息</button>' +
                           '<button type="button" data-action="open-transfer-slot" data-slot-id="' + esc(s.slotId) + '" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-bold">換團／加訂他團</button>' +
                           '<button type="button" data-action="copy-text" data-copy="' + esc(s.directLink) + '" data-label="' + esc(s.memberName) + '專屬直達連結" class="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-bold">複製專屬連結</button>' +
                           '<a href="' + esc(buildLineShareUrl('【' + (State.publicSettings.appName || '合購訂閱管家') + '】' + s.memberName + ' 您好，這是您的免登入專屬訂閱卡連結（點開即可查看最新到期日與回報繳費）：\n' + s.directLink)) + '" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold no-underline inline-flex items-center">傳 LINE 專屬連結</a>' +
@@ -3652,6 +3762,38 @@
         else showToast(res.message, 'error');
       } else if (act === 'open-transfer-slot') {
         openTransferSlotModal(btn.getAttribute('data-slot-id'));
+      } else if (act === 'toggle-show-archived-notify') {
+        State.showArchivedNotify = !State.showArchivedNotify;
+        renderApp();
+      } else if (act === 'toggle-archive-notify') {
+        const nid = btn.getAttribute('data-notify-id');
+        const nextArc = btn.getAttribute('data-next-archived') === '1';
+        const outbox = (State.dashboard && State.dashboard.notificationOutbox) || [];
+        const itemObj = outbox.find(function (x) { return x.id === nid; }) || null;
+        const res = await callBackend('apiToggleNotifyArchived', {
+          adminSessionToken: State.adminSessionToken,
+          notifyId: nid,
+          archived: nextArc,
+          fallbackItem: itemObj
+        });
+        if (res.ok) { State.dashboard = res.dashboard; renderApp(); showToast(res.message); }
+        else showToast(res.message, 'error');
+      } else if (act === 'open-outbox-notify') {
+        const nid = btn.getAttribute('data-notify-id');
+        const outbox = (State.dashboard && State.dashboard.notificationOutbox) || [];
+        const item = outbox.find(function (x) { return x.id === nid; });
+        if (item) {
+          openShareModal((item.title || '通知訊息') + ' — ' + item.memberName, item.phone || '', item.messageText || '');
+        }
+      } else if (act === 'open-slot-notify') {
+        const sid = btn.getAttribute('data-slot-id');
+        const slots = (State.dashboard && State.dashboard.slots) || [];
+        const s = slots.find(function (x) { return x.slotId === sid; });
+        if (s && s.quickNotifyText) {
+          openShareModal(s.quickNotifyTitle || ('傳送通知 — ' + s.memberName), s.phone || '', s.quickNotifyText);
+        } else {
+          showToast('此車位目前尚無成員可傳送通知', 'warn');
+        }
       } else if (act === 'clear-quit-flag') {
         const sid = btn.getAttribute('data-slot-id');
         const res = await callBackend('apiAdminClearQuitFlag', { adminSessionToken: State.adminSessionToken, slotId: sid });
