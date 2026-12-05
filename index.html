@@ -2037,22 +2037,34 @@
         });
       }
       if (IS_REMOTE_API_ENV) {
-        return fetch(GAS_API_EXEC_URL, {
-          method: 'POST',
-          mode: 'cors',
-          credentials: 'omit',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            fn: fnName,
-            payload: payload === undefined ? null : payload
+        const doPostFetch = function () {
+          return fetch(GAS_API_EXEC_URL, {
+            method: 'POST',
+            mode: 'cors',
+            credentials: 'omit',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              fn: fnName,
+              payload: payload === undefined ? null : payload
+            })
+          }).then(function (resp) {
+            if (!resp.ok) {
+              throw new Error('HTTP ' + resp.status);
+            }
+            return resp.json();
+          });
+        };
+        return doPostFetch()
+          .then(function (res) {
+            if (res && res.ok === false && String(res.message || '').indexOf('Lock timeout') >= 0) {
+              return new Promise(function (r) { setTimeout(r, 900); }).then(doPostFetch);
+            }
+            return res;
           })
-        }).then(function (resp) {
-          if (!resp.ok) {
-            throw new Error('HTTP ' + resp.status);
-          }
-          return resp.json();
-        });
+          .catch(function () {
+            return new Promise(function (r) { setTimeout(r, 900); }).then(doPostFetch);
+          });
       }
       return new Promise(function (resolve, reject) {
         setTimeout(function () {
