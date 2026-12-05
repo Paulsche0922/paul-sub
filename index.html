@@ -2953,60 +2953,106 @@
         tabBodyHtml = feedbackSection + quitSection + pendingSection + outboxSection + elderSection + recentHtml;
       } else if (tab === 'slots') {
         const filterPid = State.slotFilterPlatform;
-        const filteredSlots = d.slots.filter(function (s) {
-          return filterPid === 'ALL' || s.platformId === filterPid;
+        const slotNumOf = function (s) {
+          const m1 = String(s.slotLabel || '').match(/(\d+)/);
+          if (m1) return parseInt(m1[1], 10);
+          const m2 = String(s.slotId || '').match(/(\d+)\s*$/);
+          return m2 ? parseInt(m2[1], 10) : 9999;
+        };
+
+        const orderedPlatforms = d.platforms.slice().sort(function (a, b) {
+          const wa = a.status === '已封存' ? 1 : 0;
+          const wb = b.status === '已封存' ? 1 : 0;
+          return wa - wb;
         });
 
+        const groupsToShow = orderedPlatforms
+          .filter(function (p) { return filterPid === 'ALL' || p.platformId === filterPid; })
+          .map(function (p) {
+            const pSlots = d.slots
+              .filter(function (s) { return s.platformId === p.platformId; })
+              .slice()
+              .sort(function (a, b) { return slotNumOf(a) - slotNumOf(b); });
+            return { plat: p, slots: pSlots };
+          });
+
+        const renderSlotCardHtml = function (s) {
+          const isEmpty = s.status === '空位待認領';
+          return (
+            '<div class="rounded-xl border border-slate-200 p-3.5 space-y-2.5 ' + (isEmpty ? 'bg-slate-50/70' : 'bg-white') + '">' +
+              '<div class="flex flex-wrap items-start justify-between gap-2">' +
+                '<div>' +
+                  '<div class="flex flex-wrap items-center gap-1.5">' +
+                    '<span class="px-2 py-0.5 rounded bg-teal-900 text-white text-xs font-bold tabular-nums">' + esc(s.slotLabel) + '</span>' +
+                    '<span class="font-bold text-slate-900">' + esc(s.memberName || '（空位待認領）') + '</span>' +
+                    (s.totalPaidAmount > 0 ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold tabular-nums">累積已付 ' + fmtMoney(s.totalPaidAmount) + (s.confirmedPaymentCount ? ' (' + s.confirmedPaymentCount + '筆)' : '') + '</span>' : '') +
+                    (s.balance > 0 ? '<span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold tabular-nums">結餘 ' + fmtMoney(s.balance) + '</span>' : '') +
+                    (s.usualLast5 ? '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-mono">末五碼 ' + esc(s.usualLast5) + '</span>' : '') +
+                  '</div>' +
+                  (!isEmpty
+                    ? '<div class="text-xs text-slate-600 mt-1 tabular-nums">手機：' + esc(s.phone || '未填') + '｜Email：' + esc(s.email || '無(LINE轉發)') + '｜到期：' + esc(s.dueDate || '未設') + '｜' + esc(s.defaultCycle) + ' ' + fmtMoney(s.periodAmount) + '</div>'
+                    : '<div class="text-xs text-slate-500 mt-1">可由團主直接點「指派成員」，或讓新成員輸入邀請碼認領</div>') +
+                  (s.note ? '<div class="text-xs text-slate-500 mt-0.5">備註：' + esc(s.note) + '</div>' : '') +
+                '</div>' +
+                statusBadgeHtml(s.status) +
+              '</div>' +
+              '<div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100">' +
+                '<button type="button" data-action="open-edit-slot" data-slot-id="' + esc(s.slotId) + '" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">' + (isEmpty ? '指派成員' : '編輯資料/破月') + '</button>' +
+                (!isEmpty
+                  ? (
+                    '<button type="button" data-action="open-slot-notify" data-slot-id="' + esc(s.slotId) + '" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">通知／催繳訊息</button>' +
+                    '<button type="button" data-action="open-transfer-slot" data-slot-id="' + esc(s.slotId) + '" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-bold">換團／加訂他團</button>' +
+                    '<button type="button" data-action="copy-text" data-copy="' + esc(s.directLink) + '" data-label="' + esc(s.memberName) + '專屬直達連結" class="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-bold">複製專屬連結</button>' +
+                    '<a href="' + esc(buildLineShareUrl('【' + (State.publicSettings.appName || '合購訂閱管家') + '】' + s.memberName + ' 您好，這是您的免登入專屬訂閱卡連結（點開即可查看最新到期日與回報繳費）：\n' + s.directLink)) + '" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold no-underline inline-flex items-center">傳 LINE 專屬連結</a>' +
+                    '<button type="button" data-action="reset-slot-token" data-slot-id="' + esc(s.slotId) + '" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">重置Token</button>' +
+                    '<button type="button" data-action="open-release-slot" data-slot-id="' + esc(s.slotId) + '" class="px-2.5 py-1.5 rounded-lg border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold">退團結算/釋出</button>'
+                  )
+                  : '') +
+              '</div>' +
+            '</div>'
+          );
+        };
+
         tabBodyHtml =
-          '<section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">' +
-            '<search class="flex flex-wrap items-center justify-between gap-2">' +
-              '<label for="slot-filter-select" class="text-sm font-bold text-slate-900">依合購平台篩選車位：</label>' +
-              '<select id="slot-filter-select" class="rounded-xl border border-slate-300 px-3 bg-white text-sm font-semibold">' +
-                '<option value="ALL"' + (filterPid === 'ALL' ? ' selected' : '') + '>全部合購團 (' + d.slots.length + ')</option>' +
-                d.platforms.map(function (p) {
+          '<div class="space-y-4">' +
+            '<search class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-2">' +
+              '<label for="slot-filter-select" class="text-sm font-bold text-slate-900">依合購團分組檢視車位名單：</label>' +
+              '<select id="slot-filter-select" class="rounded-xl border border-slate-300 px-3 py-1.5 bg-white text-sm font-semibold">' +
+                '<option value="ALL"' + (filterPid === 'ALL' ? ' selected' : '') + '>全部合購團・依各團分區排列 (' + d.slots.length + '位)</option>' +
+                orderedPlatforms.map(function (p) {
                   return '<option value="' + esc(p.platformId) + '"' + (filterPid === p.platformId ? ' selected' : '') + '>' + esc(p.name) + ' (' + p.slotCount + '位)</option>';
                 }).join('') +
               '</select>' +
             '</search>' +
-            '<div class="space-y-2.5">' +
-              filteredSlots.map(function (s) {
-                const isEmpty = s.status === '空位待認領';
-                return (
-                  '<div class="rounded-xl border border-slate-200 p-3.5 space-y-2.5 ' + (isEmpty ? 'bg-slate-50/70' : 'bg-white') + '">' +
-                    '<div class="flex flex-wrap items-start justify-between gap-2">' +
-                      '<div>' +
-                        '<div class="flex flex-wrap items-center gap-1.5">' +
-                          '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-xs font-bold">' + esc(s.platformName) + '・' + esc(s.slotLabel) + '</span>' +
-                          '<span class="font-bold text-slate-900">' + esc(s.memberName || '（空位待認領）') + '</span>' +
-                          (s.totalPaidAmount > 0 ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold tabular-nums">累積已付 ' + fmtMoney(s.totalPaidAmount) + (s.confirmedPaymentCount ? ' (' + s.confirmedPaymentCount + '筆)' : '') + '</span>' : '') +
-                          (s.balance > 0 ? '<span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold tabular-nums">結餘 ' + fmtMoney(s.balance) + '</span>' : '') +
-                          (s.usualLast5 ? '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-mono">末五碼 ' + esc(s.usualLast5) + '</span>' : '') +
-                        '</div>' +
-                        (!isEmpty
-                          ? '<div class="text-xs text-slate-600 mt-1 tabular-nums">手機：' + esc(s.phone || '未填') + '｜Email：' + esc(s.email || '無(LINE轉發)') + '｜到期：' + esc(s.dueDate || '未設') + '｜' + esc(s.defaultCycle) + ' ' + fmtMoney(s.periodAmount) + '</div>'
-                          : '<div class="text-xs text-slate-500 mt-1">可由團主直接點「編輯指派」，或讓新成員輸入邀請碼認領</div>') +
-                        (s.note ? '<div class="text-xs text-slate-500 mt-0.5">備註：' + esc(s.note) + '</div>' : '') +
-                      '</div>' +
-                      statusBadgeHtml(s.status) +
+            groupsToShow.map(function (grp) {
+              const p = grp.plat;
+              const paidCnt = grp.slots.filter(function (s) { return s.status === '已繳清'; }).length;
+              const emptyCnt = grp.slots.filter(function (s) { return s.status === '空位待認領'; }).length;
+              const claimedCnt = grp.slots.length - emptyCnt;
+              return (
+                '<section class="bg-white rounded-2xl border-2 border-slate-200 shadow-sm overflow-hidden">' +
+                  '<div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">' +
+                    '<div class="flex flex-wrap items-center gap-2">' +
+                      '<h3 class="text-base font-extrabold tracking-tight">' + esc(p.name) + '</h3>' +
+                      '<span class="px-2 py-0.5 rounded bg-slate-700 text-slate-100 text-xs font-semibold">' + esc(p.deliveryType) + '</span>' +
+                      (p.inviteCode ? ('<span class="text-xs text-teal-300 font-mono">邀請碼：' + esc(p.inviteCode) + '</span>') : '') +
                     '</div>' +
-                    '<div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100">' +
-                      '<button type="button" data-action="open-edit-slot" data-slot-id="' + esc(s.slotId) + '" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">' + (isEmpty ? '指派成員' : '編輯資料/破月') + '</button>' +
-                      (!isEmpty
-                        ? (
-                          '<button type="button" data-action="open-slot-notify" data-slot-id="' + esc(s.slotId) + '" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">通知／催繳訊息</button>' +
-                          '<button type="button" data-action="open-transfer-slot" data-slot-id="' + esc(s.slotId) + '" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-bold">換團／加訂他團</button>' +
-                          '<button type="button" data-action="copy-text" data-copy="' + esc(s.directLink) + '" data-label="' + esc(s.memberName) + '專屬直達連結" class="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-bold">複製專屬連結</button>' +
-                          '<a href="' + esc(buildLineShareUrl('【' + (State.publicSettings.appName || '合購訂閱管家') + '】' + s.memberName + ' 您好，這是您的免登入專屬訂閱卡連結（點開即可查看最新到期日與回報繳費）：\n' + s.directLink)) + '" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold no-underline inline-flex items-center">傳 LINE 專屬連結</a>' +
-                          '<button type="button" data-action="reset-slot-token" data-slot-id="' + esc(s.slotId) + '" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">重置Token</button>' +
-                          '<button type="button" data-action="open-release-slot" data-slot-id="' + esc(s.slotId) + '" class="px-2.5 py-1.5 rounded-lg border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold">退團結算/釋出</button>'
-                        )
-                        : '') +
+                    '<div class="flex flex-wrap items-center gap-2 text-xs tabular-nums">' +
+                      '<span class="px-2 py-1 rounded bg-slate-800 text-slate-200 font-semibold">佔位 ' + claimedCnt + '/' + grp.slots.length + '</span>' +
+                      '<span class="px-2 py-1 rounded bg-emerald-900/80 text-emerald-200 font-semibold">已繳清 ' + paidCnt + '</span>' +
+                      '<span class="px-2 py-1 rounded bg-slate-800 text-amber-300 font-semibold">空位 ' + emptyCnt + '</span>' +
+                      '<button type="button" data-action="adjust-slots" data-platform-id="' + esc(p.platformId) + '" data-op="add" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-bold">＋加車位</button>' +
                     '</div>' +
-                  '</div>'
-                );
-              }).join('') +
-            '</div>' +
-          '</section>';
+                  '</div>' +
+                  '<div class="p-3.5 space-y-2.5 bg-slate-50/40">' +
+                    (grp.slots.length === 0
+                      ? '<div class="text-xs text-slate-500 text-center py-3">此合購團尚無車位</div>'
+                      : grp.slots.map(renderSlotCardHtml).join('')) +
+                  '</div>' +
+                '</section>'
+              );
+            }).join('') +
+          '</div>';
       } else if (tab === 'platforms') {
         tabBodyHtml =
           '<section class="space-y-3">' +
