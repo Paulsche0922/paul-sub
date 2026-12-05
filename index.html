@@ -55,10 +55,13 @@
     }
 
     .btn-tap {
-      min-height: 48px;
+      min-height: 46px;
+      padding-inline: 0.875rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      text-align: center;
+      line-height: 1.25;
       gap: 0.375rem;
       cursor: pointer;
       transition: background-color 0.15s ease, transform 0.08s ease, border-color 0.15s ease;
@@ -71,13 +74,34 @@
       cursor: not-allowed;
     }
 
+    .action-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: nowrap;
+      line-height: 1.2;
+      min-height: 34px;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.625rem;
+      cursor: pointer;
+    }
+
     input, select, textarea {
       font: inherit;
       font-size: max(1rem, 1em);
       min-height: 48px;
+      padding-inline: 0.875rem;
+      line-height: 1.35;
       box-sizing: border-box;
       max-width: 100%;
       min-width: 0;
+    }
+
+    input[type="checkbox"], input[type="radio"] {
+      min-height: 0;
+      padding-inline: 0;
+      flex-shrink: 0;
     }
 
     input[type="date"] {
@@ -97,13 +121,14 @@
       outline-offset: 2px;
     }
 
-    /* Native Modal Dialog Best Practices (Modern Web Guidance) */
+    /* Native Modal Dialog Best Practices (Symmetric Left/Right Margin & Non-Wrapping Header) */
     dialog {
+      margin: auto;
       border: 1px solid var(--border-subtle);
-      border-radius: 1rem;
+      border-radius: 1.125rem;
       padding: 0;
-      max-width: min(94vw, 34rem);
-      width: 100%;
+      width: calc(100vw - 1.75rem);
+      max-width: 33rem;
       overflow-x: hidden;
       background: var(--bg-surface);
       color: var(--text-main);
@@ -117,6 +142,42 @@
       backdrop-filter: blur(2px);
       overflow: hidden;
       overscroll-behavior: contain;
+    }
+
+    .dlg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .dlg-header h1 {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      font-size: 1.0625rem;
+      line-height: 1.35;
+    }
+    .dlg-close-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0.375rem 0.875rem;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.875rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .dlg-close-btn:hover {
+      background: #f1f5f9;
     }
 
     /* Native Details Disclosure */
@@ -216,18 +277,18 @@
 
   <!-- 頂部導覽列 -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="min-w-0">
-        <h1 id="app-title" class="text-lg font-bold tracking-tight text-slate-900 truncate">Paul 合購訂閱管家</h1>
-        <p id="app-subtitle" class="text-xs text-slate-600 truncate">免登入直達・安全帳密保險箱</p>
+        <h1 id="app-title" class="text-lg font-bold tracking-tight text-slate-900 truncate leading-snug">Paul 合購訂閱管家</h1>
+        <p id="app-subtitle" class="text-xs text-slate-600 truncate mt-0.5">免登入直達・安全帳密保險箱</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" id="btn-elder-toggle" data-action="toggle-elder-font" aria-pressed="false"
-          class="px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-sm font-semibold text-slate-800">
+          class="inline-flex items-center justify-center whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-sm font-semibold text-slate-800">
           字體放大
         </button>
         <button type="button" id="btn-nav-admin" data-action="open-admin-gate"
-          class="px-3 py-2 rounded-lg border border-teal-700 text-teal-800 bg-teal-50 hover:bg-teal-100 text-sm font-semibold">
+          class="inline-flex items-center justify-center whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-xl border border-teal-700 text-teal-800 bg-teal-50 hover:bg-teal-100 text-sm font-semibold">
           團主後台
         </button>
       </div>
@@ -235,7 +296,7 @@
   </header>
 
   <!-- 主內容容器 -->
-  <main id="app-main" class="max-w-3xl mx-auto px-4 py-5 space-y-5">
+  <main id="app-main" class="max-w-3xl mx-auto px-4 sm:px-6 py-5 space-y-5">
     <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-slate-600">
       正在載入合購訂閱資料...
     </div>
@@ -247,9 +308,9 @@
   <!-- ==================== 1. 團員回報已繳費 Modal ==================== -->
   <dialog id="dlg-report" closedby="any" aria-labelledby="dlg-report-title">
     <form id="form-report" class="p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <div class="dlg-header">
         <h1 id="dlg-report-title" class="text-lg font-bold text-slate-900">回報已繳費</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-report" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">關閉</button>
+        <button type="button" data-action="close-dialog" data-target="dlg-report" class="dlg-close-btn">關閉</button>
       </div>
       <div id="report-slots-box" class="space-y-2"></div>
 
@@ -311,9 +372,9 @@
   <!-- ==================== 2. 團主登入密碼鎖 Modal ==================== -->
   <dialog id="dlg-admin-auth" closedby="any" aria-labelledby="dlg-admin-auth-title">
     <form id="form-admin-auth" class="p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <div class="dlg-header">
         <h1 id="dlg-admin-auth-title" class="text-lg font-bold text-slate-900">團主管理後台驗證</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-admin-auth" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">關閉</button>
+        <button type="button" data-action="close-dialog" data-target="dlg-admin-auth" class="dlg-close-btn">關閉</button>
       </div>
       <p id="admin-auth-desc" class="text-sm text-slate-600">請輸入團主專屬管理密碼解鎖後台（保護團員個資與私密成本損益）。</p>
       <div>
@@ -332,9 +393,9 @@
   <!-- ==================== 3. 團主核帳確認 Modal（支援破月到期日與結餘調整） ==================== -->
   <dialog id="dlg-approve" closedby="any" aria-labelledby="dlg-approve-title">
     <form id="form-approve" class="p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <div class="dlg-header">
         <h1 id="dlg-approve-title" class="text-lg font-bold text-slate-900">確認收款與續期設定</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-approve" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">關閉</button>
+        <button type="button" data-action="close-dialog" data-target="dlg-approve" class="dlg-close-btn">關閉</button>
       </div>
       <div id="approve-summary-box" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-sm space-y-1"></div>
       <div id="approve-items-box" class="space-y-3"></div>
@@ -353,9 +414,9 @@
   <!-- ==================== 4. 退回重填 Modal ==================== -->
   <dialog id="dlg-reject" closedby="any" aria-labelledby="dlg-reject-title">
     <form id="form-reject" class="p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <div class="dlg-header">
         <h1 id="dlg-reject-title" class="text-lg font-bold text-rose-800">退回繳費回報</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-reject" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">關閉</button>
+        <button type="button" data-action="close-dialog" data-target="dlg-reject" class="dlg-close-btn">關閉</button>
       </div>
       <div>
         <label for="reject-reason-input" class="block text-sm font-semibold text-slate-800 mb-1">退回原因（將通知團員修正） <span aria-hidden="true" class="text-rose-600">*</span></label>
@@ -371,20 +432,20 @@
 
   <!-- ==================== 5. 無 Email 長輩一鍵轉發 LINE／簡訊 Modal ==================== -->
   <dialog id="dlg-share" closedby="any" aria-labelledby="dlg-share-title">
-    <div class="p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <h1 id="dlg-share-title" class="text-lg font-bold text-slate-900">一鍵轉發 LINE／手機簡訊通知</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-share" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">完成</button>
+    <div class="p-5 sm:p-6 space-y-4">
+      <div class="dlg-header">
+        <h1 id="dlg-share-title" class="font-bold text-slate-900">轉發 LINE ／ 簡訊通知</h1>
+        <button type="button" data-action="close-dialog" data-target="dlg-share" class="dlg-close-btn">完成</button>
       </div>
-      <p id="share-modal-desc" class="text-sm text-slate-700"></p>
+      <p id="share-modal-desc" class="text-sm text-slate-700 leading-relaxed"></p>
       <div>
-        <label for="share-modal-text" class="block text-xs font-semibold text-slate-600 mb-1">通知訊息內容（可直接微調）</label>
-        <textarea id="share-modal-text" rows="6" class="w-full rounded-xl border border-slate-300 p-3 text-sm bg-slate-50 text-slate-900"></textarea>
+        <label for="share-modal-text" class="block text-xs font-semibold text-slate-600 mb-1.5">通知訊息內容（可直接微調）</label>
+        <textarea id="share-modal-text" rows="6" class="w-full rounded-xl border border-slate-300 p-3.5 text-sm leading-relaxed bg-slate-50 text-slate-900"></textarea>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button" data-action="modal-send-line" class="btn-tap rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">一鍵傳 LINE</button>
-        <button type="button" data-action="modal-send-sms" class="btn-tap rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold text-sm">一鍵發簡訊</button>
-        <button type="button" data-action="modal-copy-share" class="btn-tap rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm">複製文字</button>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-action="modal-send-line" class="btn-tap px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm whitespace-nowrap">一鍵傳 LINE</button>
+        <button type="button" data-action="modal-send-sms" class="btn-tap px-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs sm:text-sm whitespace-nowrap">一鍵發簡訊</button>
+        <button type="button" data-action="modal-copy-share" class="btn-tap px-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs sm:text-sm whitespace-nowrap">複製文字</button>
       </div>
     </div>
   </dialog>
@@ -392,9 +453,9 @@
   <!-- ==================== 6. 團主編輯車位 Modal ==================== -->
   <dialog id="dlg-slot" closedby="any" aria-labelledby="dlg-slot-title">
     <form id="form-slot" class="p-5 space-y-3.5 max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+      <div class="dlg-header">
         <h1 id="dlg-slot-title" class="text-lg font-bold text-slate-900">編輯車位資料</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-slot" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">關閉</button>
+        <button type="button" data-action="close-dialog" data-target="dlg-slot" class="dlg-close-btn">關閉</button>
       </div>
       <input type="hidden" id="edit-slot-id">
       <div id="edit-slot-copy-wrap" hidden class="rounded-xl bg-teal-50 border border-teal-200 p-3 space-y-1.5">
@@ -477,9 +538,9 @@
   <!-- ==================== 7. 防呆二：退團結算試算器＋釋出車位 Modal ==================== -->
   <dialog id="dlg-release" closedby="any" aria-labelledby="dlg-release-title">
     <div class="p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <div class="dlg-header">
         <h1 id="dlg-release-title" class="text-lg font-bold text-rose-800">退團結算試算 ＆ 釋出車位</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-release" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">關閉</button>
+        <button type="button" data-action="close-dialog" data-target="dlg-release" class="dlg-close-btn">關閉</button>
       </div>
       <div id="release-calc-box" class="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm space-y-2 text-amber-950"></div>
       <p class="text-xs text-slate-600">
@@ -495,9 +556,9 @@
   <!-- ==================== 8. 新增／編輯合購團 Modal ==================== -->
   <dialog id="dlg-platform" closedby="any" aria-labelledby="dlg-platform-title">
     <form id="form-platform" class="p-5 space-y-3.5 max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+      <div class="dlg-header">
         <h1 id="dlg-platform-title" class="text-lg font-bold text-slate-900">新增合購團</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-platform" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">關閉</button>
+        <button type="button" data-action="close-dialog" data-target="dlg-platform" class="dlg-close-btn">關閉</button>
       </div>
       <input type="hidden" id="plat-is-new" value="1">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -581,9 +642,9 @@
   <!-- ==================== 9. Netflix 15 分鐘同戶驗證碼結果 Modal ==================== -->
   <dialog id="dlg-netflix-otp" closedby="any" aria-labelledby="dlg-netflix-otp-title">
     <div class="p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <div class="dlg-header">
         <h1 id="dlg-netflix-otp-title" class="text-lg font-bold text-slate-900">Netflix 電視同戶驗證</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-netflix-otp" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">關閉</button>
+        <button type="button" data-action="close-dialog" data-target="dlg-netflix-otp" class="dlg-close-btn">關閉</button>
       </div>
       <div id="netflix-otp-body" class="space-y-3 text-sm"></div>
       <div class="border-t border-slate-200 pt-3 flex flex-wrap gap-2 justify-between items-center">
@@ -612,9 +673,9 @@
   <!-- ==================== 11. 團員自助修改個人資料／下期週期 Modal ==================== -->
   <dialog id="dlg-member-profile" closedby="any" aria-labelledby="dlg-member-profile-title">
     <form id="form-member-profile" class="p-5 space-y-3.5 max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+      <div class="dlg-header">
         <h1 id="dlg-member-profile-title" class="text-lg font-bold text-slate-900">修改我的聯絡資料／下期週期</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-member-profile" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">關閉</button>
+        <button type="button" data-action="close-dialog" data-target="dlg-member-profile" class="dlg-close-btn">關閉</button>
       </div>
       <input type="hidden" id="mp-slot-id">
       <div class="rounded-xl bg-teal-50 border border-teal-200 p-3 text-xs text-teal-900">
@@ -660,9 +721,9 @@
   <!-- ==================== 12. 團員申請退團／到期不續訂 Modal ==================== -->
   <dialog id="dlg-member-quit" closedby="any" aria-labelledby="dlg-member-quit-title">
     <form id="form-member-quit" class="p-5 space-y-4 max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+      <div class="dlg-header">
         <h1 id="dlg-member-quit-title" class="text-lg font-bold text-rose-800">申請退團／到期不續訂</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-member-quit" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">關閉</button>
+        <button type="button" data-action="close-dialog" data-target="dlg-member-quit" class="dlg-close-btn">關閉</button>
       </div>
       <input type="hidden" id="mq-slot-id">
       <p id="mq-slot-desc" class="text-sm text-slate-700"></p>
@@ -695,9 +756,9 @@
   <!-- ==================== 13. 團主後台：一鍵換團移轉／加訂他團 Modal ==================== -->
   <dialog id="dlg-transfer-slot" closedby="any" aria-labelledby="dlg-transfer-slot-title">
     <form id="form-transfer-slot" class="p-5 space-y-3.5 max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+      <div class="dlg-header">
         <h1 id="dlg-transfer-slot-title" class="text-lg font-bold text-slate-900">一鍵換團移轉 ／ 加訂他團（免重打資料）</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-transfer-slot" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">關閉</button>
+        <button type="button" data-action="close-dialog" data-target="dlg-transfer-slot" class="dlg-close-btn">關閉</button>
       </div>
       <input type="hidden" id="tf-source-slot-id">
       <div id="tf-source-summary" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 space-y-1"></div>
@@ -768,9 +829,9 @@
   <!-- ==================== 14. 專屬連結防外流：本人二階段驗證 ／ 首次綁定手機 Modal ==================== -->
   <dialog id="dlg-member-security" closedby="any" aria-labelledby="dlg-member-security-title">
     <form id="form-member-security" class="p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+      <div class="dlg-header">
         <h1 id="dlg-member-security-title" class="text-lg font-bold text-slate-900">本人安全驗證（防連結外流保護）</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-member-security" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">關閉</button>
+        <button type="button" data-action="close-dialog" data-target="dlg-member-security" class="dlg-close-btn">關閉</button>
       </div>
       <input type="hidden" id="msec-mode" value="verify">
       <input type="hidden" id="msec-after-action" value="">
@@ -806,9 +867,9 @@
   <!-- ==================== 15. 團員有問題反映／聯繫團主 Modal ==================== -->
   <dialog id="dlg-member-feedback" closedby="any" aria-labelledby="dlg-member-feedback-title">
     <form id="form-member-feedback" class="p-5 space-y-4 max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+      <div class="dlg-header">
         <h1 id="dlg-member-feedback-title" class="text-lg font-bold text-slate-900">有問題反映 ／ 聯繫團主 Paul</h1>
-        <button type="button" data-action="close-dialog" data-target="dlg-member-feedback" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold">關閉</button>
+        <button type="button" data-action="close-dialog" data-target="dlg-member-feedback" class="dlg-close-btn">關閉</button>
       </div>
       <input type="hidden" id="fb-slot-id" value="">
       <input type="hidden" id="fb-plat-name" value="">
@@ -2213,7 +2274,7 @@
         '已封存': 'bg-slate-200 text-slate-700 border-slate-300'
       };
       const cls = map[status] || 'bg-slate-100 text-slate-800 border-slate-300';
-      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ' + cls + '">' + esc(status) + '</span>';
+      return '<span class="inline-flex items-center justify-center shrink-0 whitespace-nowrap leading-none px-2.5 py-1 rounded-full text-xs font-bold border ' + cls + '">' + esc(status) + '</span>';
     }
 
     function dueCountdownText(days, status) {
@@ -2570,56 +2631,56 @@
 
             expiryBanner +
 
-            '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-xl bg-slate-50 p-3 border border-slate-200/80 text-sm">' +
-              '<div>' +
-                '<span class="text-xs text-slate-500 block">訂閱結束／下次續費日</span>' +
+            '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-xl bg-slate-50 p-3.5 border border-slate-200/80 text-sm">' +
+              '<div class="flex flex-col justify-between gap-0.5">' +
+                '<span class="text-xs text-slate-500">訂閱結束／下次續費日</span>' +
                 '<span class="font-bold text-slate-900 tabular-nums">' + esc(c.dueDate || '待核帳設定') + '</span>' +
-                '<span class="block text-xs ' + (c.daysUntilDue !== null && c.daysUntilDue <= 3 ? 'text-rose-700 font-semibold' : 'text-slate-600') + ' tabular-nums">' +
+                '<span class="text-xs ' + (c.daysUntilDue !== null && c.daysUntilDue <= 3 ? 'text-rose-700 font-semibold' : 'text-slate-600') + ' tabular-nums">' +
                   esc((rocDue ? rocDue + '・' : '') + dueCountdownText(c.daysUntilDue, c.status)) +
                 '</span>' +
               '</div>' +
-              '<div>' +
-                '<span class="text-xs text-slate-500 block">每期費用 (' + esc(c.defaultCycle) + ')</span>' +
+              '<div class="flex flex-col justify-between gap-0.5">' +
+                '<span class="text-xs text-slate-500">每期費用 (' + esc(c.defaultCycle) + ')</span>' +
                 '<span class="font-bold text-slate-900 tabular-nums">' + fmtMoney(c.periodAmount) + '</span>' +
-                '<span class="block text-xs text-slate-500">單月 ' + fmtMoney(c.monthlyFee) + '</span>' +
+                '<span class="text-xs text-slate-500 tabular-nums">單月 ' + fmtMoney(c.monthlyFee) + '</span>' +
               '</div>' +
-              '<div>' +
-                '<span class="text-xs text-slate-500 block">累積已付總額</span>' +
+              '<div class="flex flex-col justify-between gap-0.5">' +
+                '<span class="text-xs text-slate-500">累積已付總額</span>' +
                 '<span class="font-extrabold text-teal-800 tabular-nums">' + fmtMoney(paidAmt) + '</span>' +
-                '<span class="block text-xs text-slate-600 tabular-nums">' +
+                '<span class="text-xs text-slate-600 tabular-nums">' +
                   (paidCnt > 0 ? ('已確認 ' + paidCnt + ' 筆' + (paidMos > 0 ? ('・' + paidMos + '個月') : '')) : '尚無核帳紀錄') +
                   (pendAmt > 0 ? ('（另有審核中 ' + fmtMoney(pendAmt) + '）') : '') +
                 '</span>' +
               '</div>' +
-              '<div>' +
-                '<span class="text-xs text-slate-500 block">帳上預留結餘</span>' +
+              '<div class="flex flex-col justify-between gap-0.5">' +
+                '<span class="text-xs text-slate-500">帳上預留結餘</span>' +
                 '<span class="font-bold ' + (c.balance > 0 ? 'text-teal-700' : 'text-slate-700') + ' tabular-nums">' + fmtMoney(c.balance || 0) + '</span>' +
-                (c.balance > 0 ? '<span class="block text-xs text-teal-700 font-medium">下次繳費可自動折抵</span>' : '<span class="block text-xs text-slate-400">無溢繳結餘</span>') +
+                (c.balance > 0 ? '<span class="text-xs text-teal-700 font-medium">下次繳費可自動折抵</span>' : '<span class="text-xs text-slate-400">無溢繳結餘</span>') +
               '</div>' +
             '</div>' +
 
             vaultSection +
 
             (c.quitRequest
-              ? '<div class="rounded-xl bg-amber-50 border border-amber-300 p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">' +
+              ? '<div class="rounded-xl bg-amber-50 border border-amber-300 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">' +
                   '<div><strong>已送出退團／不續訂申請：</strong>' + esc(c.quitRequest) + '</div>' +
-                  '<button type="button" data-action="cancel-quit-request" data-slot-id="' + esc(c.slotId) + '" class="px-2.5 py-1 rounded-lg bg-white border border-amber-400 hover:bg-amber-100 font-bold text-amber-900 shrink-0">撤回申請（繼續訂閱）</button>' +
+                  '<button type="button" data-action="cancel-quit-request" data-slot-id="' + esc(c.slotId) + '" class="action-chip bg-white border border-amber-400 hover:bg-amber-100 font-bold text-amber-900">撤回申請（繼續訂閱）</button>' +
                 '</div>'
               : '') +
 
             (c.rulesNote ? '<p class="text-xs text-slate-500 leading-relaxed">規則提醒：' + esc(c.rulesNote) + '</p>' : '') +
 
-            '<div class="pt-1 space-y-2">' +
+            '<div class="pt-1 space-y-2.5">' +
               (c.status === '審核中'
                 ? '<button type="button" disabled class="btn-tap w-full rounded-xl bg-sky-100 text-sky-900 font-bold text-sm">已送出匯款回報，等待團主確認中</button>'
                 : '<button type="button" data-action="open-report-modal" data-slot-id="' + esc(c.slotId) + '" class="btn-tap w-full rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm">' +
                     (c.status === '已繳清' ? '提前續繳／回報已繳費' : '回報已繳費（填末五碼或無摺說明）') +
                   '</button>') +
               '<div class="grid grid-cols-3 gap-2">' +
-                '<button type="button" data-action="open-member-profile" data-slot-id="' + esc(c.slotId) + '" class="btn-tap rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold">修改資料／週期</button>' +
-                '<button type="button" data-action="open-feedback-modal" data-slot-id="' + esc(c.slotId) + '" class="btn-tap rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-900 text-xs font-bold">有問題反映</button>' +
-                '<button type="button" data-action="open-member-quit" data-slot-id="' + esc(c.slotId) + '" class="btn-tap rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold">' +
-                  (c.quitRequest ? '更新退團說明' : '申請退團') +
+                '<button type="button" data-action="open-member-profile" data-slot-id="' + esc(c.slotId) + '" class="btn-tap px-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold">修改資料</button>' +
+                '<button type="button" data-action="open-feedback-modal" data-slot-id="' + esc(c.slotId) + '" class="btn-tap px-2 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-900 text-xs font-bold">問題反映</button>' +
+                '<button type="button" data-action="open-member-quit" data-slot-id="' + esc(c.slotId) + '" class="btn-tap px-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold">' +
+                  (c.quitRequest ? '更新退團' : '申請退團') +
                 '</button>' +
               '</div>' +
             '</div>' +
@@ -2629,24 +2690,24 @@
 
       const historyList = mv.payments || [];
       const historyHtml =
-        '<section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">' +
+        '<section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">' +
           '<details>' +
-            '<summary class="flex flex-wrap items-center justify-between gap-2 py-1 font-bold text-slate-900">' +
-              '<span class="tabular-nums">歷史繳費明細（共 ' + historyList.length + ' 筆・累積已付 <span class="text-teal-800">' + fmtMoney(sum.totalConfirmedPaid) + '</span>）</span>' +
-              '<span class="inline-flex items-center gap-1 text-slate-500 text-sm shrink-0"><span class="details-label-closed">展開</span><span class="details-label-open">收合</span><span class="chevron-icon" aria-hidden="true">▼</span></span>' +
+            '<summary class="flex items-center justify-between gap-3 py-1 font-bold text-slate-900">' +
+              '<span class="tabular-nums min-w-0">歷史繳費明細（共 ' + historyList.length + ' 筆・累積已付 <span class="text-teal-800">' + fmtMoney(sum.totalConfirmedPaid) + '</span>）</span>' +
+              '<span class="inline-flex items-center gap-1 text-slate-500 text-sm shrink-0 whitespace-nowrap"><span class="details-label-closed">展開</span><span class="details-label-open">收合</span><span class="chevron-icon" aria-hidden="true">▼</span></span>' +
             '</summary>' +
             '<div class="mt-3 pt-3 border-t border-slate-200 space-y-2.5">' +
-              '<div class="rounded-xl bg-teal-50/70 border border-teal-200 p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-teal-950 tabular-nums">' +
+              '<div class="rounded-xl bg-teal-50/70 border border-teal-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-teal-950 tabular-nums">' +
                 '<span>已確認累積繳費總計（共 ' + sum.totalConfirmedCount + ' 筆' + (sum.totalConfirmedMonths > 0 ? '・累計 ' + sum.totalConfirmedMonths + ' 個月' : '') + '）</span>' +
                 '<strong class="text-base text-teal-900">' + fmtMoney(sum.totalConfirmedPaid) +
                   (sum.totalBalance > 0 ? '（另有結餘 ' + fmtMoney(sum.totalBalance) + '）' : '') +
                 '</strong>' +
               '</div>' +
               (historyList.length === 0
-                ? '<p class="text-sm text-slate-500">尚無歷史繳費紀錄。</p>'
+                ? '<p class="text-sm text-slate-500 text-center py-2">尚無歷史繳費紀錄。</p>'
                 : historyList.map(function (p) {
-                    return '<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2 text-sm">' +
-                      '<div class="space-y-0.5">' +
+                    return '<div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 flex items-center justify-between gap-3 text-sm">' +
+                      '<div class="min-w-0 space-y-0.5">' +
                         '<div class="font-bold text-slate-900">' + esc(p.platformName) + '・' + fmtMoney(p.amount) + '（' + (p.months > 0 ? (p.months + '個月') : '破月/自訂') + '）</div>' +
                         '<div class="text-xs text-slate-600">回報：' + esc(p.reportedAt) + '｜憑證：' + esc(p.proofText) + '</div>' +
                         (p.memberNote ? '<div class="text-xs text-slate-600">備註：' + esc(p.memberNote) + '</div>' : '') +
@@ -2661,14 +2722,14 @@
         '</section>';
 
       const directLinkFooter =
-        '<section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">' +
-          '<div class="space-y-0.5">' +
+        '<section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">' +
+          '<div class="min-w-0 space-y-0.5">' +
             '<div class="font-bold text-slate-800">您的免打字專屬直達連結（建議加入手機主畫面或存於 LINE Keep）</div>' +
             '<div class="font-mono text-slate-500 break-all">' + esc(firstCard.directLink) + '</div>' +
           '</div>' +
-          '<div class="flex gap-2">' +
-            '<button type="button" data-action="copy-text" data-copy="' + esc(firstCard.directLink) + '" data-label="個人專屬直達連結" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">複製專屬連結</button>' +
-            '<button type="button" data-action="member-logout" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold">切換其他帳號</button>' +
+          '<div class="flex items-center gap-2 shrink-0">' +
+            '<button type="button" data-action="copy-text" data-copy="' + esc(firstCard.directLink) + '" data-label="個人專屬直達連結" class="action-chip bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">複製專屬連結</button>' +
+            '<button type="button" data-action="member-logout" class="action-chip border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold">切換其他帳號</button>' +
           '</div>' +
         '</section>';
 
@@ -2690,53 +2751,78 @@
       const totalTodoBadge = (Number(kpi.pendingReviewCount) || 0) + (Number(kpi.quitRequestCount) || 0) + (Number(kpi.openFeedbackCount) || 0);
 
       const shortUrlBarHtml =
-        '<div class="rounded-2xl bg-teal-50/80 border border-teal-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-teal-950">' +
-          '<div><span class="font-bold">發給群組用的專屬短網址：</span><code class="font-mono font-extrabold text-teal-900 ml-1">' + esc(OFFICIAL_SHORT_URL) + '</code></div>' +
-          '<button type="button" data-action="copy-text" data-copy="' + esc(OFFICIAL_SHORT_URL) + '" data-label="群組總短網址" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold">一鍵複製短網址</button>' +
+        '<div class="rounded-2xl bg-teal-50/80 border border-teal-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-teal-950">' +
+          '<div class="flex items-center flex-wrap gap-1.5"><span class="font-bold">發給群組用的專屬短網址：</span><code class="font-mono font-extrabold text-teal-900 bg-white/80 px-2 py-0.5 rounded border border-teal-200">' + esc(OFFICIAL_SHORT_URL) + '</code></div>' +
+          '<button type="button" data-action="copy-text" data-copy="' + esc(OFFICIAL_SHORT_URL) + '" data-label="群組總短網址" class="action-chip bg-teal-700 hover:bg-teal-800 text-white font-bold">一鍵複製短網址</button>' +
         '</div>';
 
       // 共享密碼防蹭網提醒橫幅（防呆二／Q3）
       const pwdAlertHtml = (d.passwordAlerts || []).map(function (al) {
         return (
           '<div class="rounded-2xl bg-rose-50 border border-rose-300 p-4 flex flex-wrap items-center justify-between gap-3">' +
-            '<div class="space-y-0.5">' +
+            '<div class="space-y-0.5 min-w-0">' +
               '<div class="text-sm font-bold text-rose-900">安全提醒：建議更換「' + esc(al.platformName) + '」官方共享密碼</div>' +
               '<p class="text-xs text-rose-800">' + esc(al.reason) + '</p>' +
             '</div>' +
-            '<div class="flex gap-2">' +
-              '<button type="button" data-action="open-edit-platform" data-platform-id="' + esc(al.platformId) + '" class="px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">立即更新密碼</button>' +
-              '<button type="button" data-action="dismiss-pwd-alert" data-platform-id="' + esc(al.platformId) + '" class="px-3 py-2 rounded-xl border border-rose-300 bg-white text-rose-800 text-xs font-semibold">已處理關閉</button>' +
+            '<div class="flex items-center gap-2 shrink-0">' +
+              '<button type="button" data-action="open-edit-platform" data-platform-id="' + esc(al.platformId) + '" class="action-chip bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">立即更新密碼</button>' +
+              '<button type="button" data-action="dismiss-pwd-alert" data-platform-id="' + esc(al.platformId) + '" class="action-chip border border-rose-300 bg-white text-rose-800 text-xs font-semibold">已處理關閉</button>' +
             '</div>' +
           '</div>'
         );
       }).join('');
 
-      // 頂部營運與私密損益指標卡（防呆五）
+      // 頂部營運與私密損益指標卡（上下左右對齊，並可點開檢視已核帳月收人員明細）
+      const paidBreakdownRows = (d.slots || []).filter(function (s) {
+        const plat = (d.platforms || []).find(function (p) { return p.platformId === s.platformId; });
+        if (!plat || plat.status === '已封存') return false;
+        return s.status === '已繳清' && Boolean(s.memberName);
+      });
       const kpiHtml =
-        '<section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">' +
-          '<div class="bg-white rounded-2xl border border-slate-200 p-3.5">' +
-            '<span class="text-xs text-slate-500 block">待審核 ／ 問題反映</span>' +
-            '<span class="text-xl font-extrabold ' + (totalTodoBadge > 0 ? 'text-amber-700' : 'text-slate-900') + ' tabular-nums">' + esc(kpi.pendingReviewCount) + ' 筆' + (kpi.openFeedbackCount > 0 ? ('・' + kpi.openFeedbackCount + '問') : '') + '</span>' +
-            '<span class="text-xs text-slate-500 block">待繳 ' + esc(kpi.pendingPaySlots) + ' / 逾期 ' + esc(kpi.overdueSlots) + '</span>' +
-          '</div>' +
-          '<div class="bg-white rounded-2xl border border-slate-200 p-3.5">' +
-            '<span class="text-xs text-slate-500 block">車位認領率</span>' +
-            '<span class="text-xl font-extrabold text-slate-900 tabular-nums">' + esc(kpi.claimedSlots) + ' / ' + esc(kpi.totalOpenSlots) + '</span>' +
-            '<span class="text-xs text-emerald-700 font-medium block">已繳清 ' + esc(kpi.paidSlots) + ' 位</span>' +
-          '</div>' +
-          '<div class="bg-white rounded-2xl border border-slate-200 p-3.5">' +
-            '<span class="text-xs text-slate-500 block">已核帳月收 vs 總成本</span>' +
-            '<span class="text-base font-extrabold text-slate-900 tabular-nums">' + fmtMoney(kpi.totalMonthlyRevenue) + '</span>' +
-            '<span class="text-xs text-slate-500 block tabular-nums">成本 ' + fmtMoney(kpi.totalHostMonthlyCost) +
-              (kpi.totalPendingMonthlyRevenue > 0 ? ('・<span class="text-amber-700 font-semibold">待繳 ' + fmtMoney(kpi.totalPendingMonthlyRevenue) + ' 未計</span>') : '') +
-            '</span>' +
-          '</div>' +
-          '<div class="bg-white rounded-2xl border border-slate-200 p-3.5">' +
-            '<span class="text-xs text-slate-500 block">團主每月淨損益／自付</span>' +
-            '<span class="text-lg font-extrabold ' + netColor + ' tabular-nums">' + netPrefix + fmtMoney(kpi.totalNetMonthlyPnL) + '</span>' +
-            '<span class="text-xs text-slate-500 block">僅團主私密可見</span>' +
-          '</div>' +
-        '</section>';
+        '<div class="space-y-2">' +
+          '<section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">' +
+            '<div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-1">' +
+              '<span class="text-xs font-medium text-slate-500">待審核 ／ 問題反映</span>' +
+              '<span class="text-xl font-extrabold ' + (totalTodoBadge > 0 ? 'text-amber-700' : 'text-slate-900') + ' tabular-nums">' + esc(kpi.pendingReviewCount) + ' 筆' + (kpi.openFeedbackCount > 0 ? ('・' + kpi.openFeedbackCount + '問') : '') + '</span>' +
+              '<span class="text-xs text-slate-500 tabular-nums">待繳 ' + esc(kpi.pendingPaySlots) + ' / 逾期 ' + esc(kpi.overdueSlots) + '</span>' +
+            '</div>' +
+            '<div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-1">' +
+              '<span class="text-xs font-medium text-slate-500">車位認領率</span>' +
+              '<span class="text-xl font-extrabold text-slate-900 tabular-nums">' + esc(kpi.claimedSlots) + ' / ' + esc(kpi.totalOpenSlots) + '</span>' +
+              '<span class="text-xs text-emerald-700 font-semibold tabular-nums">已繳清 ' + esc(kpi.paidSlots) + ' 位</span>' +
+            '</div>' +
+            '<div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-1">' +
+              '<span class="text-xs font-medium text-slate-500">已核帳月收 vs 總成本</span>' +
+              '<span class="text-lg font-extrabold text-slate-900 tabular-nums">' + fmtMoney(kpi.totalMonthlyRevenue) + '</span>' +
+              '<span class="text-xs text-slate-500 tabular-nums">成本 ' + fmtMoney(kpi.totalHostMonthlyCost) +
+                (kpi.totalPendingMonthlyRevenue > 0 ? ('・<span class="text-amber-700 font-semibold">待繳 ' + fmtMoney(kpi.totalPendingMonthlyRevenue) + '</span>') : '') +
+              '</span>' +
+            '</div>' +
+            '<div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-1">' +
+              '<span class="text-xs font-medium text-slate-500">團主每月淨損益／自付</span>' +
+              '<span class="text-lg font-extrabold ' + netColor + ' tabular-nums">' + netPrefix + fmtMoney(kpi.totalNetMonthlyPnL) + '</span>' +
+              '<span class="text-xs text-slate-500">僅團主私密可見</span>' +
+            '</div>' +
+          '</section>' +
+          '<details class="bg-white rounded-xl border border-slate-200 px-4 py-2.5 text-xs">' +
+            '<summary class="flex items-center justify-between gap-2 font-bold text-slate-700">' +
+              '<span>點此展開「已核帳月收 ' + fmtMoney(kpi.totalMonthlyRevenue) + '」人員組成明細（共 ' + paidBreakdownRows.length + ' 格已繳清車位）</span>' +
+              '<span class="inline-flex items-center gap-1 text-slate-500 shrink-0 whitespace-nowrap"><span class="details-label-closed">展開明細</span><span class="details-label-open">收合</span><span class="chevron-icon" aria-hidden="true">▼</span></span>' +
+            '</summary>' +
+            '<div class="mt-2.5 pt-2.5 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-1.5 tabular-nums">' +
+              paidBreakdownRows.map(function (s) {
+                const isZeroSelf = Number(s.confirmedPaymentCount || 0) > 0 && Number(s.totalPaidAmount || 0) === 0 && (s.customMonthlyFee === null || s.customMonthlyFee === undefined);
+                const effM = (s.realizedMonthlyFee !== undefined && s.realizedMonthlyFee !== null)
+                  ? Number(s.realizedMonthlyFee)
+                  : (isZeroSelf ? 0 : Number(s.effectiveMonthlyFee || 0));
+                return '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">' +
+                  '<span class="truncate"><strong class="text-slate-900">' + esc(s.memberName) + '</strong> <span class="text-slate-500">(' + esc(s.platformName) + '・' + esc(s.slotLabel) + ')</span></span>' +
+                  '<strong class="shrink-0 whitespace-nowrap ' + (effM === 0 ? 'text-slate-400' : 'text-emerald-800') + '">' + (effM === 0 ? 'NT$0 (自留位)' : (fmtMoney(effM) + '/月')) + '</strong>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</details>' +
+        '</div>';
 
       const navTabsHtml =
         '<nav aria-label="團主後台功能分頁" class="flex gap-1.5 overflow-x-auto bg-slate-200/75 p-1.5 rounded-2xl">' +
@@ -2932,7 +3018,7 @@
                           '</div>' +
                           '<div class="text-xs text-slate-500 mt-0.5 tabular-nums">時間：' + esc(n.createdAt || '-') + '｜門號：' + esc(n.phone || '未留門號') + (n.amount > 0 ? ('｜金額：' + fmtMoney(n.amount)) : '') + '</div>' +
                         '</div>' +
-                        '<button type="button" data-action="toggle-archive-notify" data-notify-id="' + esc(n.id) + '" data-next-archived="' + (n.archived ? '0' : '1') + '" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold">' +
+                        '<button type="button" data-action="toggle-archive-notify" data-notify-id="' + esc(n.id) + '" data-next-archived="' + (n.archived ? '0' : '1') + '" class="action-chip border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold shrink-0">' +
                           (n.archived ? '復原顯示' : '已傳送（收起）') +
                         '</button>' +
                       '</div>' +
@@ -3024,15 +3110,15 @@
                 statusBadgeHtml(s.status) +
               '</div>' +
               '<div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100">' +
-                '<button type="button" data-action="open-edit-slot" data-slot-id="' + esc(s.slotId) + '" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">' + (isEmpty ? '指派成員' : '編輯資料/破月') + '</button>' +
+                '<button type="button" data-action="open-edit-slot" data-slot-id="' + esc(s.slotId) + '" class="action-chip bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">' + (isEmpty ? '指派成員' : '編輯資料/破月') + '</button>' +
                 (!isEmpty
                   ? (
-                    '<button type="button" data-action="open-slot-notify" data-slot-id="' + esc(s.slotId) + '" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">通知／催繳訊息</button>' +
-                    '<button type="button" data-action="open-transfer-slot" data-slot-id="' + esc(s.slotId) + '" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-bold">換團／加訂他團</button>' +
-                    '<button type="button" data-action="copy-text" data-copy="' + esc(s.directLink) + '" data-label="' + esc(s.memberName) + '專屬直達連結" class="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-bold">複製專屬連結</button>' +
-                    '<a href="' + esc(buildLineShareUrl('【' + (State.publicSettings.appName || '合購訂閱管家') + '】' + s.memberName + ' 您好，這是您的免登入專屬訂閱卡連結（點開即可查看最新到期日與回報繳費）：\n' + s.directLink)) + '" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold no-underline inline-flex items-center">傳 LINE 專屬連結</a>' +
-                    '<button type="button" data-action="reset-slot-token" data-slot-id="' + esc(s.slotId) + '" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">重置Token</button>' +
-                    '<button type="button" data-action="open-release-slot" data-slot-id="' + esc(s.slotId) + '" class="px-2.5 py-1.5 rounded-lg border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold">退團結算/釋出</button>'
+                    '<button type="button" data-action="open-slot-notify" data-slot-id="' + esc(s.slotId) + '" class="action-chip bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">通知／催繳訊息</button>' +
+                    '<button type="button" data-action="open-transfer-slot" data-slot-id="' + esc(s.slotId) + '" class="action-chip bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-bold">換團／加訂他團</button>' +
+                    '<button type="button" data-action="copy-text" data-copy="' + esc(s.directLink) + '" data-label="' + esc(s.memberName) + '專屬直達連結" class="action-chip bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-bold">複製專屬連結</button>' +
+                    '<a href="' + esc(buildLineShareUrl('【' + (State.publicSettings.appName || '合購訂閱管家') + '】' + s.memberName + ' 您好，這是您的免登入專屬訂閱卡連結（點開即可查看最新到期日與回報繳費）：\n' + s.directLink)) + '" target="_blank" rel="noopener" class="action-chip bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold no-underline">傳 LINE 專屬連結</a>' +
+                    '<button type="button" data-action="reset-slot-token" data-slot-id="' + esc(s.slotId) + '" class="action-chip border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">重置Token</button>' +
+                    '<button type="button" data-action="open-release-slot" data-slot-id="' + esc(s.slotId) + '" class="action-chip border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold">退團結算/釋出</button>'
                   )
                   : '') +
               '</div>' +
@@ -3111,7 +3197,7 @@
 
                   '<div class="flex flex-wrap items-center justify-between gap-2 pt-1">' +
                     '<div class="flex flex-wrap gap-1.5">' +
-                      '<button type="button" data-action="open-edit-platform" data-platform-id="' + esc(p.platformId) + '" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">編輯單價／成本／帳密</button>' +
+                      '<button type="button" data-action="open-edit-platform" data-platform-id="' + esc(p.platformId) + '" class="action-chip bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">編輯單價／成本／帳密</button>' +
                       '<button type="button" data-action="adjust-slots" data-platform-id="' + esc(p.platformId) + '" data-op="add" class="px-3 py-1.5 rounded-lg border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-bold">＋增加車位</button>' +
                       '<button type="button" data-action="adjust-slots" data-platform-id="' + esc(p.platformId) + '" data-op="remove" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">－縮減空車位</button>' +
                     '</div>' +
